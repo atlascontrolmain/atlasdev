@@ -2,7 +2,7 @@
 
 **Libro:** Hands-On Machine Learning (Géron), capítulo 2, págs. 133–135, dataset de vivienda de California
 **Fecha:** 22 de noviembre de 2026
-**Script:** `HandsOnML/cap02_8_transformadores_personalizados3.py`
+**Script:** `HandsOnML/cap02_08_transformadores_personalizados3.py`
 
 > **Idea central:** cambiar latitud y longitud crudas por "qué tan cerca estoy de cada zona importante". Lo que más vale la pena de esta sección es aprender el molde de un transformador.
 

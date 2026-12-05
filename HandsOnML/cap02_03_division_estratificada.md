@@ -1,7 +1,7 @@
 # Capítulo 2 · Parte 3 — División estratificada
 
-Script: [`cap02_3_division_estratificada.py`](cap02_3_division_estratificada.py)
-Viene de: [`cap02_2_muestreo_estratificado.md`](cap02_2_muestreo_estratificado.md)
+Script: [`cap02_03_division_estratificada.py`](cap02_03_division_estratificada.py)
+Viene de: [`cap02_02_muestreo_estratificado.md`](cap02_02_muestreo_estratificado.md)
 Libro: *Hands-On Machine Learning* (Aurélien Géron), capítulo 2, pág. 99 en adelante.
 Punto de pausa: el split estratificado ya está hecho; falta escribir la comparación de proporciones de la Figura 2-10.
 
@@ -39,7 +39,7 @@ Es **una** estratificación con varios estratos, no varias estratificaciones.
 El script usa rutas relativas, así que se corre desde `atlas_lab`:
 
 ```bash
-cd /home/breynac/atlas_lab && .envs/bin/python HandsOnML/cap02_3_division_estratificada.py
+cd /home/breynac/atlas_lab && .envs/bin/python HandsOnML/cap02_03_division_estratificada.py
 ```
 
 Salida esperada: el `print` de la línea 73 muestra una lista con las dos tablas de `strat_splits[0]`, seguidas. Termina en `[4128 rows x 11 columns]]`. Son 11 columnas porque a las 10 originales se les sumó `income_cat`.

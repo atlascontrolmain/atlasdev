@@ -1,6 +1,6 @@
 # Sesión: Exploración y visualización de datos (Cap. 2, págs. ~100–111)
 
-Archivo de trabajo: `HandsOnML/cap02_4_exploracion_visualizacion.py`
+Archivo de trabajo: `HandsOnML/cap02_04_exploracion_visualizacion.py`
 
 ## 1. Repaso de la sesión anterior (muestreo estratificado)
 

@@ -2,7 +2,7 @@
 
 **Libro:** Hands-On Machine Learning (Géron), capítulo 2, desde la pág. 136, dataset de vivienda de California
 **Fecha:** 28 de noviembre de 2026
-**Script:** `HandsOnML/cap02_9_pipelines_transformacion.py`
+**Script:** `HandsOnML/cap02_09_pipelines_transformacion.py`
 
 > **Idea central:** un `Pipeline` es una línea de ensamblaje. Encadena los pasos de preparación en orden y los recuerda, para aplicarlos igual a datos nuevos (test set o predicción).
 

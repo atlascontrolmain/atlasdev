@@ -1,7 +1,7 @@
 # Sesión: Preparar los datos para los algoritmos de ML (Cap. 2, pág. ~112 en adelante)
 
-Archivo de trabajo: `HandsOnML/cap02_5_preparacion_datos.py`
-Viene de: [`cap02_4_exploracion_visualizacion.md`](cap02_4_exploracion_visualizacion.md)
+Archivo de trabajo: `HandsOnML/cap02_05_preparacion_datos.py`
+Viene de: [`cap02_04_exploracion_visualizacion.md`](cap02_04_exploracion_visualizacion.md)
 Alcance de este README: **líneas 40-63** del script.
 
 ---

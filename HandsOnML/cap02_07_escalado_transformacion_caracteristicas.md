@@ -2,7 +2,7 @@
 
 **Libro:** Hands-On Machine Learning (Géron), capítulo 2, dataset de vivienda de California
 **Fecha:** 19 de noviembre de 2026
-**Script:** `HandsOnML/cap02_7_escalado_transformacion_caracteristicas.py`
+**Script:** `HandsOnML/cap02_07_escalado_transformacion_caracteristicas.py`
 
 > **Idea central:** antes de entrenar, cada columna se revisa y se transforma para que el modelo pueda aprender bien de ella.
 

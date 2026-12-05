@@ -1,7 +1,7 @@
 # Capítulo 2 · Parte 2 — Muestreo estratificado
 
-Script: [`cap02_2_muestreo_estratificado.py`](cap02_2_muestreo_estratificado.py)
-Viene de: [`cap02_1_carga_y_division_train_test.md`](cap02_1_carga_y_division_train_test.md)
+Script: [`cap02_02_muestreo_estratificado.py`](cap02_02_muestreo_estratificado.py)
+Viene de: [`cap02_01_carga_y_division_train_test.md`](cap02_01_carga_y_division_train_test.md)
 
 ## Qué cambió respecto a cap02_1
 
@@ -20,7 +20,7 @@ train_set, test_set = train_test_split(housing, test_size=0.2, random_state=42)
 Cómo correrlo (desde `atlas_lab`, por las rutas relativas):
 
 ```bash
-cd /home/breynac/atlas_lab && .envs/bin/python HandsOnML/cap02_2_muestreo_estratificado.py
+cd /home/breynac/atlas_lab && .envs/bin/python HandsOnML/cap02_02_muestreo_estratificado.py
 ```
 
 ---

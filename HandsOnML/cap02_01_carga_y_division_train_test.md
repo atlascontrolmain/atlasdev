@@ -1,6 +1,6 @@
 # Capítulo 2 · Parte 1 — Carga de datos y división train/test
 
-Script: [`cap02_1_carga_y_division_train_test.py`](cap02_1_carga_y_division_train_test.py)
+Script: [`cap02_01_carga_y_division_train_test.py`](cap02_01_carga_y_division_train_test.py)
 Libro: *Hands-On Machine Learning* (Aurélien Géron), capítulo 2 — proyecto de precios de vivienda en California.
 Punto de pausa: justo antes de **muestreo estratificado** y de pasar a las herramientas de scikit-learn.
 
@@ -31,7 +31,7 @@ El orden importa: el conjunto de prueba se aparta **antes** de explorar a fondo,
 El script usa rutas relativas (`datasets/housing/...`), así que se corre desde `atlas_lab`, no desde `HandsOnML`:
 
 ```bash
-cd /home/breynac/atlas_lab && .envs/bin/python HandsOnML/cap02_1_carga_y_division_train_test.py
+cd /home/breynac/atlas_lab && .envs/bin/python HandsOnML/cap02_01_carga_y_division_train_test.py
 ```
 
 Salida esperada al final: `16512 4128` (filas de entrenamiento y de prueba).

@@ -2,7 +2,7 @@
 
 **Libro:** Hands-On Machine Learning (Géron), capítulo 2, dataset de vivienda de California
 **Fecha:** 28 de noviembre de 2026
-**Script:** `HandsOnML/cap02_9_pipelines_transformacion2.py`
+**Script:** `HandsOnML/cap02_09_pipelines_transformacion2.py`
 
 > **Idea central:** `ColumnTransformer` manda cada grupo de columnas a **su propio pipeline** y al final pega todos los resultados lado a lado en una sola matriz. Es toda la **preparación de los datos** (preprocesamiento) en un solo objeto.
 

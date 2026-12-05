@@ -2,7 +2,7 @@
 
 **Libro:** Hands-On Machine Learning (Géron), capítulo 2, dataset de vivienda de California
 **Fecha:** 21 de noviembre de 2026
-**Script:** `HandsOnML/cap02_8_transformadores_personalizados2.py`
+**Script:** `HandsOnML/cap02_08_transformadores_personalizados2.py`
 
 > **Idea central:** el libro reconstruye `StandardScaler` a mano para enseñar la plantilla de un transformador que **aprende**. No es algo que se use en la práctica.
 

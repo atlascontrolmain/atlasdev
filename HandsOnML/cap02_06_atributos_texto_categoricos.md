@@ -2,7 +2,7 @@
 
 **Libro:** Hands-On Machine Learning (Géron), capítulo 2, dataset de vivienda de California
 **Fecha:** 15 de noviembre de 2026
-**Script:** `HandsOnML/cap02_6_atributos_texto_categoricos.py`
+**Script:** `HandsOnML/cap02_06_atributos_texto_categoricos.py`
 
 ---
 

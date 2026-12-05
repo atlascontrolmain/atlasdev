@@ -2,7 +2,7 @@
 
 **Libro:** Hands-On Machine Learning (Géron), capítulo 2, dataset de vivienda de California
 **Fecha:** 21 de noviembre de 2026
-**Script:** `HandsOnML/cap02_8_transformadores_personalizados.py`
+**Script:** `HandsOnML/cap02_08_transformadores_personalizados.py`
 
 > **Idea central:** cuando scikit-learn no trae la transformación que necesitas, puedes crear la tuya. Sigue siendo parte del preprocesamiento de datos.
 
