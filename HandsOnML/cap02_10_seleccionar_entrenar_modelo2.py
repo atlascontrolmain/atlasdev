@@ -122,3 +122,10 @@ print(tree_rmse)
 error_ratios = housing_predictions[:5].round(-2) / housing_labels.iloc[:5].values - 1
 print(", ".join([f"{100 * ratio:.1f}%" for ratio in error_ratios]))
 
+"""
+Error de cero con árbol de decisión, ahora hay overfitting por memorización
+
+[458300. 483800. 101700.  96100. 361800.]
+[458300. 483800. 101700.  96100. 361800.]
+0.0
+0.0%, 0.0%, 0.0%, 0.0%, 0.0%"""
