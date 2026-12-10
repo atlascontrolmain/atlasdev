@@ -27,6 +27,7 @@ from sklearn.tree import DecisionTreeRegressor
 from sklearn.metrics import root_mean_squared_error
 from sklearn.model_selection import cross_val_score
 from sklearn.ensemble import RandomForestRegressor
+from sklearn.model_selection import GridSearchCV
 
 def load_housing_data():
         tarball_path = Path("datasets/housing.tgz")
@@ -109,11 +110,45 @@ housing_prepared = preprocessing.fit_transform(housing)
 # from sklearn.ensemble import RandomForestRegressor
 forest_reg = make_pipeline(preprocessing,
                            RandomForestRegressor(random_state=42))
-forest_reg.fit(housing, housing_labels)
+forest_reg.fit(housing, housing_labels) #Ajustamos usando RandomForestRegressor
+
 forest_rmses = -cross_val_score(forest_reg, housing, housing_labels,
-                                scoring="neg_root_mean_squared_error", cv=10)
+                                scoring="neg_root_mean_squared_error", cv=10, n_jobs=-1)
 print(pd.Series(forest_rmses).describe())
 
 housing_predictions = forest_reg.predict(housing)
 forest_rmses = root_mean_squared_error(housing_labels, housing_predictions)
 print(forest_rmses)
+
+full_pipeline = Pipeline([
+    ("preprocessing", preprocessing),
+    ("random_forest", RandomForestRegressor(random_state=42)),
+])
+param_grid = [
+    {'preprocessing__geo__n_clusters': [5, 8, 10],
+     'random_forest__max_features': [4, 6, 8]},
+    {'preprocessing__geo__n_clusters': [10, 15],
+     'random_forest__max_features': [6, 8, 10]},
+]
+grid_search = GridSearchCV(full_pipeline, param_grid, cv=3,
+                           scoring='neg_root_mean_squared_error', n_jobs=-1)
+grid_search.fit(housing, housing_labels)
+print(grid_search.best_params_)
+print(grid_search.best_estimator_) # aquí se guarda el modelo chingón ya ajustado con los 
+# nuevos parametros que encontró gridsearch
+
+cv_res = pd.DataFrame(grid_search.cv_results_)
+cv_res.sort_values(by="mean_test_score", ascending=False, inplace=True)
+
+cv_res = cv_res[["param_preprocessing__geo__n_clusters",
+                 "param_random_forest__max_features", "split0_test_score",
+                 "split1_test_score", "split2_test_score", "mean_test_score"]]
+score_cols = ["split0", "split1", "split2", "mean_test_rmse"]
+cv_res.columns = ["n_clusters", "max_features"] + score_cols
+cv_res[score_cols] = -cv_res[score_cols].round().astype(np.int64)
+
+print(cv_res.head())
+
+"""ESTE CODIGO TIENE TODO JUNTO ES DEMOSTRATIVO NO 
+EJECUTAR O SE VA A TARDAR UN CHINGO EN SACAR RESPUESTA
+EL SIGUIENTE ARCHIVO SOLO TRAE LO ESENCIAL"""
