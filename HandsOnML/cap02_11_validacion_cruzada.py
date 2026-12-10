@@ -119,3 +119,4 @@ housing_predictions = tree_reg.predict(housing)
 
 tree_rmse = root_mean_squared_error(housing_labels, housing_predictions)
 print(pd.Series(tree_rmses).describe())
+
