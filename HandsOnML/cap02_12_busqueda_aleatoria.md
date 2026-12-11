@@ -84,12 +84,81 @@ rnd_search.fit(housing, housing_labels)
 | `rnd_search.best_params_` / `best_estimator_` | igual que en Grid: el ganador, ya reentrenado |
 | `rnd_search.cv_results_` | la tabla de resultados, igual que `cv_res` en Grid |
 
-**Otras distribuciones (de `scipy.stats`) para cuando las necesites:**
-- `randint(a, b)`: enteros (discretos), como `n_clusters`.
-- `uniform(loc, scale)`: decimales parejos entre `loc` y `loc+scale`.
-- `loguniform(a, b)`: decimales cuando no sabes ni el orden de magnitud (0.001 vs 0.1), como la tasa de aprendizaje en redes neuronales.
+### Cómo elegir la distribución (sección bonus del Colab)
 
-**Variantes que menciona el libro:** `HalvingRandomSearchCV` y `HalvingGridSearchCV`: entrenan muchas combinaciones con pocos datos, descartan las peores y dan más datos a las mejores. Ahorran tiempo.
+La distribución = **qué valores salen más seguido** en el sorteo (un "dado cargado" o no).
+
+| Distribución | Tipo | Cuándo | Ejemplo |
+|---|---|---|---|
+| `randint(a, b+1)` | discreto | todos los enteros de a a b igual de probables (`b+1` porque el límite de arriba no se incluye) | `n_clusters` de 3 a 50 |
+| `uniform(loc=a, scale=b-a)` | continuo | igual que `randint` pero con decimales; sale de `a` a `a+scale` | una fracción entre 0.1 y 0.9 |
+| `geom(1/scale)` | discreto | sabes más o menos el tamaño (≈`scale`), pero quieres que a veces salgan valores mucho menores o mayores | `scale=1000`: la mayoría cerca de 1000, ~10% < 100, ~10% > 2300 |
+| `expon(scale=scale)` | continuo | lo mismo que `geom` pero con decimales; `scale` = el promedio | valores alrededor de 0.5, a veces muy chicos o grandes |
+| `loguniform(a, b)` | continuo | **no tienes idea** del orden de magnitud: cada salto ×10 tiene la misma probabilidad | tasa de aprendizaje entre 0.01 y 100 |
+
+**Por qué importa `loguniform`:** entre 0.01 y 100 hay 4 "pisos" (0.01–0.1, 0.1–1, 1–10, 10–100).
+- `loguniform`: **25%** de los sorteos en cada piso.
+- `uniform`: **~90%** cae entre 10 y 100; los pisos chicos casi nunca se prueban.
+- **Puente biomédico:** es la misma idea que el **pH**: de pH 3 a pH 4 hay un salto ×10 de concentración, igual que de 4 a 5.
+
+**Cada hiperparámetro lleva UNA distribución**, según sea discreto o continuo. Se pueden mezclar en el mismo diccionario.
+
+```python
+from scipy.stats import randint, uniform, geom, expon, loguniform
+
+# Random Forest: parejo + tamaño aproximado
+param_distribs = {
+    'preprocessing__geo__n_clusters': randint(3, 51),          # discreto, parejo: 3 a 50
+    'random_forest__max_samples':     uniform(loc=0.5, scale=0.5),  # continuo, parejo: 0.5 a 1.0
+    'random_forest__n_estimators':    geom(1 / 100),           # discreto, ~100 árboles
+}
+
+# SVR (ejercicios del cap. 2): no sabes la escala
+svr_pipeline = Pipeline([("preprocessing", preprocessing), ("svr", SVR())])
+param_distribs_svr = {
+    'svr__kernel': ['linear', 'rbf'],          # una lista también vale: sortea parejo
+    'svr__C':      loguniform(20, 200_000),    # continuo, sin idea de la escala
+    'svr__gamma':  expon(scale=1.0),           # continuo, ~1 en promedio
+}
+```
+
+**Ejemplos "reales" (muestras generadas con scipy, `random_state=42`):**
+
+| Distribución | Problema | Código | 8 sorteos |
+|---|---|---|---|
+| `randint` | KNN que clasifica latidos de ECG: ¿cuántos vecinos? | `randint(1, 31)` | 7, 20, 29, 15, 11, 8, 29, 21 |
+| `uniform` | CNN de ATLAS: ¿qué % de neuronas apagar (dropout)? | `uniform(0.1, 0.4)` → 0.1 a 0.5 | 0.25, 0.48, 0.39, 0.34, 0.16, 0.16, 0.12, 0.45 |
+| `geom` | Modelo de reingreso hospitalario: ¿cuántos árboles? (~200) | `geom(1/200)` | 94, 601, 263, 183, 34, 34, 12, 402 |
+| `expon` | Ese mismo modelo (boosting): tasa de aprendizaje (~0.1) | `expon(scale=0.1)` | 0.047, 0.301, 0.132, 0.091, 0.017, 0.017, 0.006, 0.201 |
+| `loguniform` | Regresión logística para cáncer de mama: fuerza `C` (ni idea si 0.001 o 1000) | `loguniform(0.001, 1000)` | 0.18, 506, 24.7, 3.9, 0.0086, 0.0086, 0.0022, 157 |
+
+- Con `loguniform`, ~50% de los sorteos caen debajo de 1. Con `uniform(0.001, 1000)` solo ~0.1%.
+- **Par 1 (randint + uniform):** CNN de ATLAS con `n_capas: randint(2, 7)` y `dropout: uniform(0.1, 0.4)` → combinaciones como (5, 0.13), (6, 0.41), (4, 0.28).
+- **Par 2 (geom + expon):** boosting para días de estancia con `n_estimators: geom(1/200)` y `learning_rate: expon(scale=0.1)` → (94, 0.201), (601, 0.017), (263, 0.091).
+
+
+### Variantes: `HalvingGridSearchCV` y `HalvingRandomSearchCV`
+
+Un torneo por rondas. Ejemplo con pasteles: tienes 27 recetas.
+1. Hornea las 27 como **cupcakes**. Quédate con las **9** mejores.
+2. Hornea esas 9 como **pasteles medianos**. Quédate con **3**.
+3. Hornea esas 3 como **pasteles completos**. Elige **1**.
+
+Las malas se eliminan cuando todavía eran baratas.
+
+| Pasteles | Machine Learning |
+|---|---|
+| Receta | combinación de hiperparámetros ("candidato") |
+| Tamaño del pastel | "recursos": cuántos datos usas para entrenar (por defecto) |
+| Cupcake | entrenar con pocos distritos (~600) |
+| Pastel completo | entrenar con los 16,512 distritos |
+| Probarlo | validación cruzada (RMSE) |
+
+- **"Grid" o "Random" en el nombre** = cómo se eligen los candidatos de la ronda 1 (de una lista o al azar).
+- **Otros "recursos" posibles:** número de árboles (`n_estimators`) o épocas en redes neuronales.
+- **Ahorro con tus datos** (27 → 9 → 3 → 1, datos ×3 por ronda): ~66 mil distritos procesados vs ~446 mil normal (≈7 veces menos).
+- **Riesgo:** un candidato que solo brilla con muchos datos puede quedar eliminado en la ronda 1.
+- **Código:** son experimentales; antes de importarlas: `from sklearn.experimental import enable_halving_search_cv`.
 
 ## 6. Cómo decidir en tu propio proyecto
 
@@ -133,6 +202,7 @@ Más pliegues = estimación más confiable del RMSE, pero más tiempo.
 | ¿El círculo es una respuesta o solo representativo? | Es la mejor de todas, pero los 5 de esa columna casi empatan porque B casi no importa. |
 | ¿Qué es el desperdicio? | Los puntos repetidos **dentro** de cada columna (20 de 25), no las otras columnas. |
 | ¿El tope de Grid son 25 y Random las que yo quiera? | Grid hace **exactamente** el producto de tus listas (25 era el ejemplo). Random hace `n_iter`. |
+| ¿Cómo funcionan las búsquedas Halving? | Por rondas: muchos candidatos con pocos datos, los mejores pasan a rondas con más datos (ejemplo de los pasteles, sección 5). |
 
 ## 8. Siguiente paso
 
