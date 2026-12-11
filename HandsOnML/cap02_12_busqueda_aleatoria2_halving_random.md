@@ -92,6 +92,29 @@ print(halving.n_resources_)          # distritos por ronda, ej. [611, 1833, 5499
 
 Los números exactos de `n_resources_` pueden variar un poco; scikit-learn los calcula solo.
 
+## 4b. Variante: usar ÁRBOLES como recurso (sesión del 10 dic, noche)
+
+Tu intento salió del ejemplo de la documentación (`resource='n_estimators'`). Versión corregida:
+
+```python
+param_distribs = {"preprocessing__geo__n_clusters": randint(3, 51),   # ojo: sin la ' de más; None no vale
+                  "random_forest__max_features": randint(2, 11)}
+
+rnd_search = HalvingRandomSearchCV(full_pipeline, param_distributions=param_distribs,
+                                   resource='random_forest__n_estimators',
+                                   n_candidates=9, min_resources='exhaust', max_resources=90,
+                                   cv=3, random_state=42, n_jobs=-1,
+                                   scoring='neg_root_mean_squared_error', verbose=1)
+```
+
+- Probado con datos de prueba: candidatos `[9, 3, 1]`, árboles `[10, 30, 90]`.
+- Con `max_resources=10` (tu primer intento) el ganador solo tenía 9 árboles y la ronda 1 comparaba bosques de 1 árbol.
+- **Cómo elegir los números (hacia atrás, `factor=3`):** árboles finales ~100 → usa 90 (se divide exacto entre 9); candidatos = potencia de 3 (9 → 3 rondas); 90 ÷ 3 = 30 ÷ 3 = 10.
+- **Cómo sé que "se ve bien":** final ~100 árboles; inicio ≥10 árboles; 9 a 27 candidatos.
+- **Versión con distritos (más simple):** quita `resource` y `max_resources`; usa `n_candidates=27, factor=3, min_resources='exhaust'` → distritos `[611, 1833, 5499, 16497]`.
+
+> ⏰ **Pendiente:** "corrida de prueba": correr con `verbose=1` y `housing.iloc[:1000]` para ver el torneo en segundos, leer la salida y ajustar perillas.
+
 ## 5. Mis dudas
 
 | Mi duda | Respuesta |
@@ -99,3 +122,6 @@ Los números exactos de `n_resources_` pueden variar un poco; scikit-learn los c
 | ¿Hay 27 valores para evaluar? | Son 27 **combinaciones** (candidatos), no valores. |
 | ¿Se evalúan todos pero con recursos limitados? | Sí, en la ronda 1. Luego solo los mejores reciben más recursos. |
 | ¿Qué son los "recursos limitados"? | Por defecto, entrenar con una parte pequeña de los distritos. |
+| ¿Qué regresan `best_params_`, `best_score_`, `best_estimator_`? | Receta ganadora, su RMSE (negativo) y el modelo ya entrenado. |
+| ¿Qué regresan `n_candidates_` y `n_resources_`? | Cuántos compitieron y cuánto recurso tuvo cada uno, por ronda. Sirven para detectar configuraciones que no truenan pero dan malos resultados. |
+| ¿Cómo supiste 9 y 90? | Prueba y error (correr, mirar las listas, ajustar) o cálculo hacia atrás dividiendo entre 3. |
