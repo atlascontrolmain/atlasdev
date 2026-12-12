@@ -3,7 +3,7 @@
 **Libro:** Hands-On Machine Learning (Géron), capítulo 2, dataset de vivienda de California
 **Fecha:** 11 de diciembre de 2026
 **Script:** `HandsOnML/cap02_13_analizar_mejores_modelos.py` (antes `cap02_13_metodos_ensemble.py`)
-**Va con:** `cap02_12_busqueda_aleatoria4.md` (corrida de prueba de Halving)
+**Va con:** `cap02_12_busqueda_aleatoria4_corrida_prueba.py` (corrida de prueba de Halving)
 
 > **Idea central:** antes de tocar el test set, revisa a tu mejor modelo: **qué features usa de verdad** y **en qué tipo de distritos falla**. Cada cambio que se te ocurra (ej. quitar features) es una **hipótesis**: la confirmas o la rechazas con la validación cruzada, nunca con el test set.
 
