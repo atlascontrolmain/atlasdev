@@ -140,7 +140,7 @@ param_grid = {
 
 grid_search = RandomizedSearchCV(full_pipeline, param_grid, cv=3,
                            scoring="neg_root_mean_squared_error",
-                           n_jobs=-1, verbose=1, n_iter=200)
+                           n_jobs=-1, verbose=1, n_iter=50, random_state=42)
 grid_search.fit(housing.iloc[:5000], housing_labels.iloc[:5000])
 
 print(grid_search.best_params_)

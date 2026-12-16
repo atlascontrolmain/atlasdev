@@ -136,11 +136,22 @@ housing_prepared = preprocessing.fit_transform(housing)
 selector_pipeline = Pipeline([
     ('preprocessing', preprocessing),
     ('selector', SelectFromModel(RandomForestRegressor(random_state=42),
-                                 threshold=0.005)),  # min feature importance
+                                 threshold=0.005))
+])
+
+"""El error es de orden. En la línea 140 usas rnd_search.best_params_, pero rnd_search se 
+crea hasta la línea 145. 
+Python lee de arriba hacia abajo, y cuando llega a la 140 ese nombre todavía no existe.
+
+La idea del libro es esta: usar los mejores
+hiperparámetros que ya encontraste en el ejercicio 2 y 
+solo medir si quitar features ayuda. Como aquí ya no buscas nada, 
+no necesitas un RandomizedSearchCV, te basta con cross_val_score.
+"""
+""",  # min feature importance
     ('svr', SVR(C=rnd_search.best_params_["svr__C"],
                 gamma=rnd_search.best_params_["svr__gamma"],
-                kernel=rnd_search.best_params_["svr__kernel"])),
-])
+                kernel=rnd_search.best_params_["svr__kernel"])),"""
 
 rnd_search = RandomizedSearchCV(selector_pipeline, cv=3,
                            scoring="neg_root_mean_squared_error",
