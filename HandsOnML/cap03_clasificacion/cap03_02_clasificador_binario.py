@@ -1,20 +1,35 @@
-from sklearn.datasets import fetch_openml
 from sklearn.linear_model import SGDClassifier
+from pathlib import Path
+from sklearn.datasets import fetch_openml
+import matplotlib.pyplot as plt
+import numpy as np
+
+IMAGES_PATH = Path() / "images" / "classification"
+IMAGES_PATH.mkdir(parents=True, exist_ok=True)
+
+def save_fig(fig_id, tight_layout=True, fig_extension="png", resolution=300):
+    path = IMAGES_PATH / f"{fig_id}.{fig_extension}"
+    if tight_layout:
+        plt.tight_layout()
+    plt.savefig(path, format=fig_extension, dpi=resolution)
 
 mnist = fetch_openml('mnist_784', as_frame=False)
+# fetch_openml() es un poco inusual ya que por defecto
+# devuelve las entradas como un DataFrame Pandas y las etiquetas como una
+# Series Pandas
+
+# MNIST contiene imágenes, y los DataFrames no son
+# ideales para eso, por lo que es preferible establecer as_frame=False
+# para obtener los datos como arrays NumPy.
 X, y = mnist.data, mnist.target
+
+some_digit = X[0]
+
 
 X_train, X_test, y_train, y_test = X[:60000], X[60000:], y[:60000], y[60000:]
 
-# Detector de 5: True para los 5, False para el resto
-# (las etiquetas de MNIST son strings, por eso '5' y no 5)
-y_train_5 = (y_train == '5')
+y_train_5 = (y_train == '5')  # True for all 5s, False for all other digits
 y_test_5 = (y_test == '5')
-
 sgd_clf = SGDClassifier(random_state=42)
 sgd_clf.fit(X_train, y_train_5)
-
-# Probar con la primera imagen del dataset
-some_digit = X[0]
-print(f'Etiqueta real: {y[0]}')
-print(f'¿Es un 5?: {sgd_clf.predict([some_digit])}')
+print(sgd_clf.predict([some_digit]))
