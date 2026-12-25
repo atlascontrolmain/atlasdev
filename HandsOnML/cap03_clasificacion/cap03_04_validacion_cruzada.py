@@ -7,6 +7,11 @@ import numpy as np
 from sklearn.model_selection import cross_val_score
 from sklearn.dummy import DummyClassifier
 
+# implentación val cross bucle
+from sklearn.model_selection import StratifiedKFold
+from sklearn.base import clone
+# fin implentación val cross bucle
+
 IMAGES_PATH = Path() / "images" / "classification"
 IMAGES_PATH.mkdir(parents=True, exist_ok=True)
 
@@ -28,6 +33,8 @@ y_train_5 = (y_train == '5')  # True for all 5s, False for all other digits
 y_test_5 = (y_test == '5')
 sgd_clf = SGDClassifier(random_state=42) # SDG Descenso de gradiente estocastico
 
+print(y_train[:20], 'Shuffle')
+
 # Validación cruzada usando el método de scikit-learn
 val_cruz=(cross_val_score(sgd_clf, X_train, y_train_5, cv=3, scoring="accuracy", n_jobs=-1))
 print(val_cruz)
@@ -40,3 +47,18 @@ dummy_clf.fit(X_train, y_train_5)
 print(any(dummy_clf.predict(X_train)))
 val_cruz_dummy=(cross_val_score(dummy_clf, X_train, y_train_5, cv=3, scoring="accuracy", n_jobs=-1))
 print(val_cruz_dummy)
+
+# empezamos validación cruzada usando una implementación
+# definimos un numero de bucles y cada bucle hace copia nueva del modelo
+skfolds = StratifiedKFold(n_splits=3)
+for train_index, test_index in skfolds.split(X_train, y_train_5):
+    clone_clf = clone(sgd_clf)
+    X_train_folds = X_train[train_index]
+    y_train_folds = y_train_5[train_index]
+    X_test_fold = X_train[test_index]
+    y_test_fold = y_train_5[test_index]
+
+    clone_clf.fit(X_train_folds, y_train_folds)
+    y_pred = clone_clf.predict(X_test_fold)
+    n_correct = sum(y_pred == y_test_fold)
+    print(n_correct / len(y_pred), clone_clf.n_iter_)
