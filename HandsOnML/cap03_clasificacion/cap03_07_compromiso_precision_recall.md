@@ -2,7 +2,7 @@
 
 **Qué hace el script:** toma una imagen (`X[0]`, un 5), pide la puntuación que le da el `SGDClassifier` y la compara a mano con un umbral de 0.
 
-**Avance:** parte inicial del tema, hasta la pág. 180.
+**Avance:** hasta elegir el umbral para 90 % de precisión.
 
 ## Cómo decide el SGDClassifier
 
@@ -36,4 +36,28 @@ Ese es el **compromiso precisión/recall**: con el mismo modelo, ganar en una su
 
 `X[0]` está en el conjunto de entrenamiento, así que el modelo ya la vio. Sirve para entender el umbral, no para medir qué tan bueno es el modelo.
 
-**Siguiente:** subir el umbral y ver qué pasa con este mismo 5.
+## Subir el umbral (parte 2)
+
+Con `threshold = 3000`, el 5 de `X[0]` da `False`: su puntuación queda por debajo, se escapa de la red (**falso negativo**). Subir el umbral no cambia el modelo ni la puntuación; solo cambia desde dónde digo "sí".
+
+## Puntuaciones de todo el conjunto (parte 3)
+
+Una sola imagen no sirve para elegir umbral. Para todo el entrenamiento:
+
+`cross_val_predict(..., method="decision_function")` da la puntuación de cada imagen, calculada por un modelo que **no la vio** al entrenar.
+
+## `precision_recall_curve`
+
+Con las puntuaciones y las etiquetas reales devuelve tres arreglos: `precisions`, `recalls` y `thresholds`. Para cada umbral posible, su precisión y su recall. `precisions` y `recalls` traen un valor más que `thresholds`: el punto de umbral infinito (nadie marcado): **precisión 1, recall 0**. El libro lo escribe al revés; scikit-learn lo documenta así.
+
+## Elegir un umbral para 90 % de precisión
+
+1. Tú pones el objetivo (0.90). El umbral **no es dato de entrada**, se calcula.
+2. `precisions >= 0.90` marca qué umbrales lo alcanzan.
+3. `.argmax()` da la posición del **primer** `True`: el umbral más bajo que ya llega a 90 %, o sea el mayor recall posible con esa precisión.
+4. `y_train_pred_90 = (y_scores >= umbral)` reemplaza a `predict()`.
+
+Se calcula cada vez: cambia con el modelo y los datos.
+
+**Siguiente:** graficar precisión y recall contra el umbral y la curva precisión vs recall.
+
